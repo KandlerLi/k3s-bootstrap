@@ -1,6 +1,13 @@
 # Platform Argo CD (ADR 0037): syncs this repo's platform/ cluster-wide, by hand only; UI LAN-only. See README, "Platform Argo CD".
 
 locals {
+  argocd_image       = "quay.io/argoproj/argocd:v3.6.2@sha256:bbcc3b6e79c5963439bdc5170f6e20a52365b41878133fac5ce8d6810d2641dc"
+  argocd_redis_image = "ecr-public.aws.com/docker/library/redis:8.10.3-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3"
+
+  # Splits name:tag@digest into the chart's {repository, tag}.
+  image_parts = "^(?P<repository>[^:]+):(?P<tag>.+)$"
+
+  argocd_server        = "https://kubernetes.default.svc"
   argocd_platform_repo = "https://github.com/KandlerLi/k3s-bootstrap.git"
   argocd_platform_url  = "https://argo-platform.jkandler.de"
 
@@ -10,6 +17,14 @@ locals {
     sync-running = { alertname = "PlatformArgoSyncStarted", severity = "warning", summary = "{{.app.metadata.name}}: sync started by {{.app.status.operationState.operation.initiatedBy.username}}" }
     sync-done    = { alertname = "PlatformArgoSyncSucceeded", severity = "info", summary = "{{.app.metadata.name}}: sync succeeded at {{.app.status.sync.revision}}" }
     sync-failed  = { alertname = "PlatformArgoSyncFailed", severity = "critical", summary = "{{.app.metadata.name}}: sync {{.app.status.operationState.phase}}; details on argo-platform.jkandler.de" }
+  }
+}
+
+# Traefik's ClusterIP: Argo CD reaches Authelia in-cluster instead of hairpinning through the router.
+data "kubernetes_service_v1" "ingress" {
+  metadata {
+    name      = "ingress-svc"
+    namespace = "apps"
   }
 }
 
