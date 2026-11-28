@@ -330,9 +330,11 @@ here, applied locally (stage 0).
   `argocd-platform`, PKCE S256, `julian_only`), `role:admin` for the
   `admins` group. Admin login, Dex, exec and anonymous access stay off.
   The client secret's plaintext half is `home-infra/argocd`'s
-  `authelia_oidc_argocd_platform_client_secret`, the hash is in
-  `home-infra/authelia`, and it rotates with k3s-apps'
-  `rotate-oidc-client-secret.sh argocd-platform`.
+  `authelia_oidc_argocd_platform_client_secret`, in the Secret
+  `argocd-platform-oidc-authelia` (referenced as
+  `$argocd-platform-oidc-authelia:clientSecret`, so the Helm values and
+  every plan hold no secret), the hash is in `home-infra/authelia`, and it
+  rotates with k3s-apps' `rotate-oidc-client-secret.sh argocd-platform`.
 - **UI only from the LAN:** `argo-platform.jkandler.de` has no public DNS
   record (Blocky maps it to the homeserver). k3s-apps' route
   `argo-platform` admits only `192.168.178.0/24`, ahead of Authelia

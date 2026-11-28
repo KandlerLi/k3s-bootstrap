@@ -57,10 +57,11 @@ resource "helm_release" "argocd_platform" {
         # Keeps its resource tracking apart from the apps instance's.
         installationID = "platform"
         "oidc.config" = yamlencode({
-          name         = "Authelia"
-          issuer       = "https://auth.jkandler.de"
-          clientID     = "argocd-platform"
-          clientSecret = "$oidc.authelia.clientSecret"
+          name     = "Authelia"
+          issuer   = "https://auth.jkandler.de"
+          clientID = "argocd-platform"
+          # A key of argocd-platform-oidc-authelia below, so these values hold no secret (plans never show it).
+          clientSecret = "$argocd-platform-oidc-authelia:clientSecret"
           # Server-side PKCE (S256), which Authelia requires of every client here.
           enablePKCEAuthentication = true
           requestedScopes          = ["openid", "profile", "email", "groups"]
@@ -178,10 +179,25 @@ resource "helm_release" "argocd_platform" {
     }
   })]
 
-  set_sensitive = [{
-    name  = "configs.secret.extra.oidc\\.authelia\\.clientSecret"
-    value = local.home_infra_argocd["authelia_oidc_argocd_platform_client_secret"]
-  }]
+
+  depends_on = [kubernetes_secret_v1.argocd_platform_oidc_authelia]
+}
+
+# The OIDC client secret stays in this local root; Argo CD reads Secrets labelled part-of argocd.
+resource "kubernetes_secret_v1" "argocd_platform_oidc_authelia" {
+  metadata {
+    name      = "argocd-platform-oidc-authelia"
+    namespace = kubernetes_namespace_v1.argocd_platform.metadata[0].name
+    labels = {
+      "app.kubernetes.io/part-of" = "argocd"
+    }
+  }
+
+  data = {
+    clientSecret = local.home_infra_argocd["authelia_oidc_argocd_platform_client_secret"]
+  }
+
+  type = "Opaque"
 }
 
 resource "helm_release" "argocd_platform_apps" {
