@@ -258,9 +258,15 @@ false }`.
 
 ## Argo CD
 
-`argocd.tf` runs Argo CD, which deploys k3s-apps' `argocd/<app>` (one
-Application each, with its namespace) instead of Terraform, with its UI on
-`argo.jkandler.de` (ADR 0031 in home-infra-docs). Chart `argo-cd`. Its
+The apps Argo CD deploys k3s-apps' `argocd/<app>` (one Application each,
+with its namespace) instead of Terraform, with its UI on `argo.jkandler.de`
+(ADR 0031 in home-infra-docs). Its install (chart `argo-cd`, release
+`argocd`) is the platform Argo CD's Application `argocd-apps-install`
+(`platform/apps/argocd-apps-install.yaml`, server-side apply) since stage 6c
+of ADR 0037; `argocd.tf` keeps only its OIDC Secret and shared locals. The
+values pin `auth.jkandler.de` to Traefik's ClusterIP as a literal, and
+`resource.inclusions` lists the kinds of `platform/rbac/argocd-apps/values.yaml`:
+keep both in sync by hand. Its
 `k3s-apps` AppProject and the Applications come from the chart
 `platform/rbac/argocd-apps/` (`applications` in its `values.yaml`), synced
 by hand by the platform Argo CD's `argocd-apps-rbac` since stage 6b of
