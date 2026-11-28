@@ -1,0 +1,97 @@
+# Provisioned dynamically by k3s' local-path provisioner, adopted in place with Retain instead of its Delete, so deleting
+# the PVC never deletes the data (tracker #84). Spec as live except the reclaim policy; names and paths stay as provisioned.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pvc-2c070695-ff4b-4c6a-bea0-1685a505e904
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    local.path.provisioner/selected-node: k3s-node-1
+    pv.kubernetes.io/provisioned-by: rancher.io/local-path
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-path
+  volumeMode: Filesystem
+  local:
+    path: /var/lib/rancher/k3s/storage/pvc-2c070695-ff4b-4c6a-bea0-1685a505e904_apps_vaultwarden-data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - k3s-node-1
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    namespace: apps
+    name: vaultwarden-data
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pvc-8d244ef0-1abd-49ec-84b1-cb0a1053aa92
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    local.path.provisioner/selected-node: k3s-node-1
+    pv.kubernetes.io/provisioned-by: rancher.io/local-path
+spec:
+  capacity:
+    storage: 128Mi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-path
+  volumeMode: Filesystem
+  local:
+    path: /var/lib/rancher/k3s/storage/pvc-8d244ef0-1abd-49ec-84b1-cb0a1053aa92_auth_authelia-redis
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - k3s-node-1
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    namespace: auth
+    name: authelia-redis
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pvc-e953fe63-ffea-40a3-9e03-6078d0360449
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    local.path.provisioner/selected-node: k3s-node-1
+    pv.kubernetes.io/provisioned-by: rancher.io/local-path
+spec:
+  capacity:
+    storage: 128Mi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-path
+  volumeMode: Filesystem
+  local:
+    path: /var/lib/rancher/k3s/storage/pvc-e953fe63-ffea-40a3-9e03-6078d0360449_auth_authelia-data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - k3s-node-1
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    namespace: auth
+    name: authelia-data
