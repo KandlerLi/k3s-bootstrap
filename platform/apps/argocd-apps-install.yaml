@@ -1,0 +1,127 @@
+# The apps Argo CD's install (ADR 0031): chart argo-cd, release argocd, no ClusterRoles (its Roles come from
+# platform/rbac/argocd-apps/). Values as argocd.tf passed them until stage 6c of ADR 0037. Notes:
+# - The OIDC client secret is the Terraform Secret argocd-oidc-authelia (argocd.tf), referenced, never in these values.
+# - global.hostAliases pins auth.jkandler.de to Traefik's ClusterIP (apps/ingress-svc); update it if that Service is recreated.
+# - resource.inclusions lists the kinds in platform/rbac/argocd-apps/values.yaml; keep both in sync.
+# - The CRDs serve both instances: keep + Prune=false,Delete=false; server-side apply because they are large.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd-apps-install
+  namespace: argocd-platform
+spec:
+  project: platform
+  source:
+    repoURL: https://argoproj.github.io/argo-helm
+    chart: argo-cd
+    targetRevision: 10.18.2
+    helm:
+      releaseName: argocd
+      valuesObject:
+        applicationSet:
+          replicas: 0
+        configs:
+          clusterCredentials:
+            in-cluster:
+              config:
+                tlsClientConfig:
+                  insecure: false
+              namespaces: apps,auth,monitoring
+              server: https://kubernetes.default.svc
+          cm:
+            admin.enabled: false
+            oidc.config: '"clientID": "argocd"
+
+              "clientSecret": "$argocd-oidc-authelia:clientSecret"
+
+              "enablePKCEAuthentication": true
+
+              "issuer": "https://auth.jkandler.de"
+
+              "name": "Authelia"
+
+              "requestedScopes":
+
+              - "openid"
+
+              - "profile"
+
+              - "email"
+
+              - "groups"
+
+              '
+            resource.inclusions: "- \"apiGroups\":\n  - \"\"\n  \"clusters\":\n  - \"*\"\n  \"kinds\":\n  - \"ConfigMap\"\n- \"apiGroups\":\n  - \"batch\"\n  \"clusters\":\n  - \"*\"\n  \"kinds\":\n  -\
+              \ \"CronJob\"\n- \"apiGroups\":\n  - \"apps\"\n  \"clusters\":\n  - \"*\"\n  \"kinds\":\n  - \"Deployment\"\n- \"apiGroups\":\n  - \"external-secrets.io\"\n  \"clusters\":\n  - \"*\"\n  \"\
+              kinds\":\n  - \"ExternalSecret\"\n- \"apiGroups\":\n  - \"networking.k8s.io\"\n  \"clusters\":\n  - \"*\"\n  \"kinds\":\n  - \"NetworkPolicy\"\n- \"apiGroups\":\n  - \"\"\n  \"clusters\":\n\
+              \  - \"*\"\n  \"kinds\":\n  - \"PersistentVolumeClaim\"\n- \"apiGroups\":\n  - \"\"\n  \"clusters\":\n  - \"*\"\n  \"kinds\":\n  - \"Service\"\n"
+            url: https://argo.jkandler.de
+          params:
+            server.insecure: true
+          rbac:
+            policy.csv: g, admins, role:admin
+            policy.default: ''
+            scopes: '[groups]'
+        controller:
+          resources:
+            limits:
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 256Mi
+        crds:
+          annotations:
+            argocd.argoproj.io/sync-options: ServerSideApply=true,Prune=false,Delete=false
+          keep: true
+        createClusterRoles: false
+        dex:
+          enabled: false
+        global:
+          hostAliases:
+          - hostnames:
+            - auth.jkandler.de
+            ip: 10.43.153.200
+          image:
+            repository: quay.io/argoproj/argocd
+            tag: v3.6.2@sha256:bbcc3b6e79c5963439bdc5170f6e20a52365b41878133fac5ce8d6810d2641dc
+          networkPolicy:
+            create: true
+        notifications:
+          enabled: false
+        redis:
+          image:
+            repository: ecr-public.aws.com/docker/library/redis
+            tag: 8.10.3-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+        redisSecretInit:
+          resources:
+            limits:
+              memory: 128Mi
+            requests:
+              cpu: 10m
+              memory: 32Mi
+        repoServer:
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 64Mi
+        server:
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 10m
+              memory: 64Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    syncOptions:
+    - ServerSideApply=true
