@@ -166,8 +166,8 @@ and reference these PVs by name.
 Since stage 1 of ADR 0037 (2026-11-28) the namespaces and their PSA labels
 are manifests in `platform/namespaces/`, synced by hand by the platform Argo
 CD (see "Platform Argo CD"), and annotated `Prune=false,Delete=false`, so
-Argo CD never deletes one. Terraform dropped them with `removed { destroy
-= false }`, and its resources name them as plain strings. Only
+Argo CD never deletes one. Terraform's resources name them as plain
+strings. Only
 `argocd-platform` stays in Terraform (stage 0). On a fresh cluster the
 order is: apply, which stops at the first namespace that doesn't exist yet;
 sync `platform-root`; apply again.
@@ -210,8 +210,7 @@ to cluster-admin. So every ServiceAccount and binding lives here, while
 `k3s-apps` only references them by name in Pod specs. Since stage 2 of ADR
 0037 (2026-11-28) all of the ones below are manifests in `platform/rbac/`
 (Argo CD's Roles as the chart `platform/rbac/argocd-apps/`), synced by hand
-by the platform Argo CD; Terraform dropped them with `removed { destroy =
-false }`.
+by the platform Argo CD.
 `k3s-apps`' former CI ServiceAccount `k3s-apps-ci` and its Roles went on
 2026-11-15 with its Terraform.
 
@@ -263,7 +262,7 @@ with its namespace) instead of Terraform, with its UI on `argo.jkandler.de`
 (ADR 0031 in home-infra-docs). Its install (chart `argo-cd`, release
 `argocd`) is the platform Argo CD's Application `argocd-apps-install`
 (`platform/apps/argocd-apps-install.yaml`, server-side apply) since stage 6c
-of ADR 0037; `argocd.tf` keeps only its OIDC Secret and shared locals. The
+of ADR 0037; `argocd.tf` keeps only its OIDC Secret. The
 values pin `auth.jkandler.de` to Traefik's ClusterIP as a literal, and
 `resource.inclusions` lists the kinds of `platform/rbac/argocd-apps/values.yaml`:
 keep both in sync by hand. Its
@@ -282,13 +281,13 @@ ADR 0037; until then the `argocd-apps` release.
   `argocd-oidc-authelia` (labelled `app.kubernetes.io/part-of: argocd`),
   which `oidc.config` references as `$argocd-oidc-authelia:clientSecret`.
   So the Helm values hold no secret, and the Secret stays a local apply
-  when the install moves to the platform Argo CD (stage 6). `auth.jkandler.de` is
+  while the install is synced by the platform Argo CD. `auth.jkandler.de` is
   pinned to Traefik's ClusterIP (`hostAliases`), like Vaultwarden.
 - **Without the UI:** `k3s-tunnel`, then, with the `argocd` CLI,
   `KUBECONFIG=~/.kube/k3s-node-1.yaml argocd admin dashboard -n argocd`
   runs one locally with your kubeconfig.
 - **Scope:** the in-cluster cluster Secret restricts Argo CD to `apps`,
-  `auth` and `monitoring` (`local.argocd_namespaces`) and no cluster-scoped
+  `auth` and `monitoring` and no cluster-scoped
   resources; `resource.inclusions` and the AppProject both allow only
   the kinds in `platform/rbac/argocd-apps/values.yaml` (ConfigMap, Service,
   Deployment, CronJob, NetworkPolicy, ExternalSecret, PersistentVolumeClaim).
@@ -296,8 +295,8 @@ ADR 0037; until then the `argocd-apps` release.
   server's is read-only (see "RBAC"), so even an admin session in the UI
   reaches no further. A new app is one change in the chart's `values.yaml`:
   its directory under `applications` and its object names under `objects`
-  (merge, then sync `argocd-apps-rbac` by hand, no local apply);
-  `argocd.tf` reads the kinds from that file. An Application whose directory isn't on
+  (merge, then sync `argocd-apps-rbac` by hand, no local apply); a new
+  kind also goes into the install's `resource.inclusions`. An Application whose directory isn't on
   k3s-apps' `main` yet only shows a path error and syncs nothing.
 - **Argo CD never touches Secrets:** it has no rule on them at all. An
   app's Secrets come either from k3s-apps' Terraform or, once moved, from

@@ -14,37 +14,3 @@ resource "kubernetes_secret_v1" "arc_github_app" {
 
   type = "Opaque"
 }
-
-moved {
-  from = module.github_runner.kubernetes_secret_v1.arc_github_app
-  to   = kubernetes_secret_v1.arc_github_app
-}
-
-# Moved to platform/apps/arc/ and platform/ci/, synced by the platform Argo CD (ADR 0037, stage 4).
-removed {
-  from = module.github_runner.helm_release.arc_controller
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = module.github_runner.helm_release.arc_scale_set
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = module.github_runner.kubernetes_network_policy_v1.github_runner_isolation
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = module.github_runner.kubernetes_network_policy_v1.github_runner_stalwart_api
-  lifecycle {
-    destroy = false
-  }
-}
