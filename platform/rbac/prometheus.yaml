@@ -1,0 +1,19 @@
+# k3s-apps' Prometheus (ADR 0035) scrapes kubelet's cAdvisor endpoint with this ServiceAccount's projected token. See README, "RBAC".
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+  namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: prometheus-kubelet-in-cluster
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kubelet-metrics-read
+subjects:
+  - kind: ServiceAccount
+    name: prometheus
+    namespace: monitoring

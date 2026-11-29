@@ -9,6 +9,7 @@ applications:
   alertmanager: monitoring
   alloy: monitoring
   authelia: auth
+  blackbox-exporter: monitoring
   blocky: apps
   bulwark: apps
   eurooffice: apps
@@ -17,9 +18,11 @@ applications:
   ingress: apps
   kube-state-metrics: monitoring
   landing-page: apps
+  loki: monitoring
   minecraft: apps
   nextcloud: apps
   paperless: apps
+  prometheus: monitoring
   sankey-export: apps
   stalwart: apps
   vaultwarden: apps
@@ -106,13 +109,13 @@ objects:
       create: true
       delete: true
       kind: ConfigMap
-      names: [alloy-config, grafana-dashboard-provider, grafana-dashboards]
+      names: [alloy-config, grafana-dashboard-provider, grafana-dashboards, prometheus-config, prometheus-rules, loki-config, loki-rules, blackbox-config]
     deployments:
       apiGroup: apps
       create: true
       delete: true
       kind: Deployment
-      names: [alertmanager, alloy, grafana, kube-state-metrics]
+      names: [alertmanager, alloy, grafana, kube-state-metrics, prometheus, loki, blackbox-exporter]
     externalsecrets:
       apiGroup: external-secrets.io
       create: true
@@ -124,4 +127,10 @@ objects:
       create: true
       delete: true
       kind: Service
-      names: [alertmanager-svc, grafana-svc, kube-state-metrics-svc]
+      names: [alertmanager-svc, grafana-svc, kube-state-metrics-svc, prometheus-svc, loki-svc, blackbox-exporter-svc]
+    persistentvolumeclaims:
+      apiGroup: ''
+      create: true
+      delete: false
+      kind: PersistentVolumeClaim
+      names: [prometheus-data, loki-data]
