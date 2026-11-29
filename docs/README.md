@@ -261,6 +261,11 @@ by the platform Argo CD.
   annotation. To rotate it, delete the Secret
   (`kubectl -n default delete secret prometheus-kubelet-token`), sync
   `platform-root`, and copy the new token.
+- **`prometheus`** (`prometheus.yaml`, ADR 0035): the same
+  `kubelet-metrics-read` ClusterRole, bound to k3s-apps' in-cluster
+  Prometheus in `monitoring`. It runs in the cluster, so it uses its
+  projected ServiceAccount token, no long-lived Secret. Once the
+  homeserver's Prometheus is gone, `prometheus-kubelet` and its token go.
 
 ## Argo CD
 

@@ -5,4 +5,5 @@ resources:
   - kube-state-metrics.yaml
   - alloy.yaml
   - prometheus-kubelet.yaml
+  - prometheus.yaml
   - stalwart-backup.yaml
