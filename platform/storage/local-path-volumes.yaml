@@ -95,3 +95,67 @@ spec:
     kind: PersistentVolumeClaim
     namespace: auth
     name: authelia-data
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pvc-2194ccb3-656e-46fc-a2ea-9123bb42e119
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    local.path.provisioner/selected-node: k3s-node-1
+    pv.kubernetes.io/provisioned-by: rancher.io/local-path
+spec:
+  capacity:
+    storage: 8Gi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-path
+  volumeMode: Filesystem
+  local:
+    path: /var/lib/rancher/k3s/storage/pvc-2194ccb3-656e-46fc-a2ea-9123bb42e119_monitoring_prometheus-data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - k3s-node-1
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    namespace: monitoring
+    name: prometheus-data
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pvc-0a9a1b69-d3b8-4157-9052-5e098cf32225
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    local.path.provisioner/selected-node: k3s-node-1
+    pv.kubernetes.io/provisioned-by: rancher.io/local-path
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes:
+  - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-path
+  volumeMode: Filesystem
+  local:
+    path: /var/lib/rancher/k3s/storage/pvc-0a9a1b69-d3b8-4157-9052-5e098cf32225_monitoring_loki-data
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+      - matchExpressions:
+        - key: kubernetes.io/hostname
+          operator: In
+          values:
+          - k3s-node-1
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    namespace: monitoring
+    name: loki-data
