@@ -129,11 +129,12 @@ these PVs" and could mount any host or NFS path. With them here, the apps
 Argo CD has no `persistentvolumes` verb at all. The matching PVCs stay in `k3s-apps`
 and reference these PVs by name.
 
-`platform/storage/local-path-volumes.yaml` holds the three PVs that k3s'
+`platform/storage/local-path-volumes.yaml` holds the PVs that k3s'
 `local-path` provisioner created for `vaultwarden-data`, `authelia-data`
-and `authelia-redis`, adopted in place with `Retain` instead of the
-provisioner's `Delete` (tracker #84), so deleting one of those PVCs keeps
-the data. Their names and paths under `/var/lib/rancher/k3s/storage/` stay
+and `authelia-redis` (tracker #84), and for `monitoring`'s `prometheus-data`
+and `loki-data` (ADR 0035, provisioned dynamically by mistake instead of
+as static PVs), adopted in place with `Retain` instead of the
+provisioner's `Delete`, so deleting one of those PVCs keeps the data. Their names and paths under `/var/lib/rancher/k3s/storage/` stay
 as provisioned. A new app's PVC gets a static PV above instead.
 
 - `storageClassName: local-path` on both sides of every pair. With
