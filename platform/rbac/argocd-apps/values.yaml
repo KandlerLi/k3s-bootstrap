@@ -12,6 +12,7 @@ applications:
   blackbox-exporter: monitoring
   blocky: apps
   bulwark: apps
+  claude-code: claude-code
   eurooffice: apps
   grafana: monitoring
   headlamp: apps
@@ -103,6 +104,38 @@ objects:
       delete: true
       kind: Service
       names: [authelia-svc]
+  # ADR 0038. The jobs' CronJobs follow with the first job; the vault copies live in emptyDirs.
+  claude-code:
+    configmaps:
+      apiGroup: ''
+      create: true
+      delete: true
+      kind: ConfigMap
+      names: [claude-code-remote]
+    deployments:
+      apiGroup: apps
+      create: true
+      delete: true
+      kind: Deployment
+      names: [claude-code-remote]
+    externalsecrets:
+      apiGroup: external-secrets.io
+      create: true
+      delete: true
+      kind: ExternalSecret
+      names: [claude-code-nextcloud, claude-code-oauth-token]
+    networkpolicies:
+      apiGroup: networking.k8s.io
+      create: true
+      delete: true
+      kind: NetworkPolicy
+      names: [claude-code]
+    persistentvolumeclaims:
+      apiGroup: ''
+      create: true
+      delete: false
+      kind: PersistentVolumeClaim
+      names: [claude-code-remote]
   monitoring:
     configmaps:
       apiGroup: ''

@@ -4,4 +4,5 @@ resources:
   - crds
   - apps
   - auth
+  - claude-code
   - monitoring

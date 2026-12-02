@@ -182,7 +182,9 @@ sync `platform-root`; apply again.
 
 The runners live in `ci`, the ARC controller and its listeners in
 `arc-system` (`enforce: restricted`); Grafana, Alertmanager, kube-state-metrics
-and Alloy in `monitoring`; Authelia in `auth`; node-exporter in `node-exporter`;
+and Alloy in `monitoring`; Authelia in `auth`; Claude Code's jobs and
+Remote Control in `claude-code` (ADR 0038, its own namespace so ESO's role
+reads only its secret group); node-exporter in `node-exporter`;
 every other k3s-apps workload in `apps` (tracker #32). `default` holds
 no workloads. `ci` exists for two boundaries:
 
@@ -191,7 +193,7 @@ no workloads. `ci` exists for two boundaries:
   sets or the GitHub App key in `arc-github-app`, which registers
   runners for every repository.
 - **Pod Security Admission:** `ci` enforces `restricted` (since
-  2026-11-26, when the runners lost `dind`), like `auth`, `monitoring`
+  2026-11-26, when the runners lost `dind`), like `auth`, `claude-code`, `monitoring`
   (tracker #45) and `apps` (tracker #50). `node-exporter` is the only
   namespace where a privileged Pod can run.
   `default` enforces `baseline` (`platform/namespaces/`); `kube-system` stays
@@ -236,8 +238,8 @@ by the platform Argo CD.
   k3s-apps' nightly backup CronJob scales it to 0 and back.
 - **Argo CD** (Roles: chart `platform/rbac/argocd-apps/`, synced by the
   platform Argo CD's child Application `argocd-apps-rbac` since stage 2 of
-  ADR 0037): no ClusterRoles at all. In `apps`, `auth`
-  and `monitoring` its application controller may read every kind it deploys
+  ADR 0037): no ClusterRoles at all. In `apps`, `auth`,
+  `claude-code` and `monitoring` its application controller may read every kind it deploys
   anywhere (its cache lists each kind in each namespace), create the
   kinds it deploys in that namespace, but update, patch or delete only the
   objects named in the chart's `values.yaml` (PVCs: never delete); its
@@ -300,7 +302,7 @@ ADR 0037; until then the `argocd-apps` release.
   `KUBECONFIG=~/.kube/k3s-node-1.yaml argocd admin dashboard -n argocd`
   runs one locally with your kubeconfig.
 - **Scope:** the in-cluster cluster Secret restricts Argo CD to `apps`,
-  `auth` and `monitoring` and no cluster-scoped
+  `auth`, `claude-code` and `monitoring` and no cluster-scoped
   resources; `resource.inclusions` and the AppProject both allow only
   the kinds in `platform/rbac/argocd-apps/values.yaml` (ConfigMap, Service,
   Deployment, CronJob, NetworkPolicy, ExternalSecret, PersistentVolumeClaim).
@@ -380,10 +382,10 @@ Since stage 3 of ADR 0037 (2026-11-28) the platform Argo CD runs the External Se
 [ADR 0032](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0032-cluster-secrets-through-external-secrets.md):
 Kubernetes Secrets come from AWS Secrets Manager instead of a Terraform apply.
 
-- **One instance per namespace** (`apps`, `auth`, `monitoring`), each with
+- **One instance per namespace** (`apps`, `auth`, `claude-code`, `monitoring`), each with
   Roles in its own namespace only and no ClusterRole, so neither can touch
   Secrets in `kube-system`, `argocd`, `ci` or `arc-system`. They are the
-  Applications `external-secrets-apps|-auth|-monitoring` from
+  Applications `external-secrets-apps|-auth|-claude-code|-monitoring` from
   `platform/apps/external-secrets/` (one base with chart version and values,
   an overlay per namespace), synced by hand. The CRDs (namespaced kinds
   only) are their own Application, `external-secrets-crds`, synced with
@@ -406,10 +408,10 @@ Kubernetes Secrets come from AWS Secrets Manager instead of a Terraform apply.
   `secret.reloader.stakater.com/reload: <secret>` when that Secret changes,
   via a pod-template annotation (`reloadStrategy: annotations`), which Argo
   CD leaves alone. It watches Secrets only, not ConfigMaps, Jobs or CronJobs.
-  Since stage 3a of ADR 0037 it is three Applications of the platform Argo CD
-  (`reloader-apps`, `-auth`, `-monitoring`, from `platform/apps/reloader/`:
+  Since stage 3a of ADR 0037 it is one Application per app namespace of the platform Argo CD
+  (`reloader-apps`, `-auth`, `-claude-code`, `-monitoring`, from `platform/apps/reloader/`:
   one base with the chart version and values, an overlay per namespace),
-  synced by hand. A version bump is one edit in the base, then three syncs
+  synced by hand. A version bump is one edit in the base, then one sync each
   (the Applications list can sync several at once).
 
 ## State

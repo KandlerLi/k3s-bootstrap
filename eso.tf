@@ -5,9 +5,10 @@ data "aws_caller_identity" "current" {}
 locals {
   # The apps Argo CD's namespaces; terraform-state's k3s-eso-<namespace> roles trust their external-secrets ServiceAccount.
   eso_namespaces = {
-    apps       = "apps"
-    auth       = "auth"
-    monitoring = "monitoring"
+    apps        = "apps"
+    auth        = "auth"
+    claude-code = "claude-code"
+    monitoring  = "monitoring"
   }
 }
 
