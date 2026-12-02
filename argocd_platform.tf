@@ -1,8 +1,8 @@
 # Platform Argo CD (ADR 0037): syncs this repo's platform/ cluster-wide, by hand only; UI LAN-only. See README, "Platform Argo CD".
 
 locals {
-  argocd_image       = "quay.io/argoproj/argocd:v3.6.2@sha256:bbcc3b6e79c5963439bdc5170f6e20a52365b41878133fac5ce8d6810d2641dc"
-  argocd_redis_image = "ecr-public.aws.com/docker/library/redis:8.10.3-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3"
+  argocd_image       = "quay.io/argoproj/argocd:v3.6.4@sha256:49f36ec5292e8009ef43e6404bdc123d59c0d52f992f9a6c9ec85e011a735121"
+  argocd_redis_image = "ecr-public.aws.com/docker/library/redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483"
 
   # Splits name:tag@digest into the chart's {repository, tag}.
   image_parts = "^(?P<repository>[^:]+):(?P<tag>.+)$"
@@ -42,7 +42,7 @@ resource "helm_release" "argocd_platform" {
   namespace  = kubernetes_namespace_v1.argocd_platform.metadata[0].name
   repository = "https://argoproj.github.io/argo-helm"
   chart      = "argo-cd"
-  version    = "10.18.2"
+  version    = "10.20.0"
 
   values = [yamlencode({
     # Cluster-wide on purpose: this instance creates RBAC, PVs and namespaces.
@@ -220,7 +220,7 @@ resource "helm_release" "argocd_platform_apps" {
   namespace  = kubernetes_namespace_v1.argocd_platform.metadata[0].name
   repository = "https://argoproj.github.io/argo-helm"
   chart      = "argocd-apps"
-  version    = "2.0.8"
+  version    = "2.0.10"
 
   depends_on = [helm_release.argocd_platform]
 
