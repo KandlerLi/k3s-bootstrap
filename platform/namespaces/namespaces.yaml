@@ -19,6 +19,16 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
 ---
+# Claude Code jobs and Remote Control (ADR 0038).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: claude-code
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+---
 # Grafana, Alertmanager, kube-state-metrics, Alloy.
 apiVersion: v1
 kind: Namespace
