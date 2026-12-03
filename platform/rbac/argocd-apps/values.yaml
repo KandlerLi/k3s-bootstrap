@@ -104,14 +104,20 @@ objects:
       delete: true
       kind: Service
       names: [authelia-svc]
-  # ADR 0038. The jobs' CronJobs follow with the first job; the vault copies live in emptyDirs.
+  # ADR 0038. A new job adds its CronJob here; the vault copies live in emptyDirs.
   claude-code:
     configmaps:
       apiGroup: ''
       create: true
       delete: true
       kind: ConfigMap
-      names: [claude-code-remote]
+      names: [claude-code-remote, claude-code-weekly-review]
+    cronjobs:
+      apiGroup: batch
+      create: true
+      delete: true
+      kind: CronJob
+      names: [claude-code-weekly-review]
     deployments:
       apiGroup: apps
       create: true
