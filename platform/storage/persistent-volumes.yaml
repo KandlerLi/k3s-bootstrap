@@ -440,3 +440,23 @@ spec:
   claimRef:
     namespace: apps
     name: vaultwarden-backup
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: vikunja-backup-pv
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+  - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-path
+  nfs:
+    path: /mnt/red-hdd/vikunja-backup
+    server: 192.168.101.1
+  claimRef:
+    namespace: apps
+    name: vikunja-backup

@@ -27,6 +27,7 @@ applications:
   sankey-export: apps
   stalwart: apps
   vaultwarden: apps
+  vikunja: apps
 objects:
   apps:
     configmaps:
@@ -40,39 +41,39 @@ objects:
       create: true
       delete: true
       kind: CronJob
-      names: [sankey-export, vaultwarden-backup, paperless-export, stalwart-backup, nextcloud-backup]
+      names: [sankey-export, vaultwarden-backup, paperless-export, stalwart-backup, nextcloud-backup, vikunja-backup]
     deployments:
       apiGroup: apps
       create: true
       delete: true
       kind: Deployment
-      names: [landing-page, headlamp, bulwark, vaultwarden, paperless, stalwart, ingress, blocky, nextcloud, eurooffice, minecraft]
+      names: [landing-page, headlamp, bulwark, vaultwarden, paperless, stalwart, ingress, blocky, nextcloud, eurooffice, minecraft, vikunja]
     externalsecrets:
       apiGroup: external-secrets.io
       create: true
       delete: true
       kind: ExternalSecret
       names: [bulwark-session, bulwark-oidc, sankey-export-app-password, sankey-export-ghcr-pull-secret, vaultwarden-sso, paperless-postgres, paperless-env, ingress-acme-dns01-credentials, stalwart-ses-smtp,
-        blocky-config, blocky-postgres-credentials, blocky-postgres-exporter-dsn, nextcloud-env, nextcloud-postgres, eurooffice-env]
+        blocky-config, blocky-postgres-credentials, blocky-postgres-exporter-dsn, nextcloud-env, nextcloud-postgres, eurooffice-env, vikunja-config]
     networkpolicies:
       apiGroup: networking.k8s.io
       create: true
       delete: true
       kind: NetworkPolicy
-      names: [vaultwarden, nextcloud, eurooffice, minecraft]
+      names: [vaultwarden, nextcloud, eurooffice, minecraft, vikunja]
     persistentvolumeclaims:
       apiGroup: ''
       create: true
       delete: false
       kind: PersistentVolumeClaim
       names: [blocky-postgres, bulwark, ingress-acme, paperless-data, paperless-postgres, paperless-media, paperless-export, sankey-export-state, stalwart, stalwart-backup, vaultwarden-data, vaultwarden-backup,
-        nextcloud-html, nextcloud-postgres, nextcloud-backup, nextcloud-files, minecraft-world, minecraft-backup]
+        nextcloud-html, nextcloud-postgres, nextcloud-backup, nextcloud-files, minecraft-world, minecraft-backup, vikunja-data, vikunja-backup]
     services:
       apiGroup: ''
       create: true
       delete: true
       kind: Service
-      names: [landing-page-svc, headlamp, bulwark-svc, vaultwarden-svc, paperless-svc, stalwart-smtp, stalwart-internal, ingress-svc, blocky-svc, nextcloud-svc, eurooffice-svc, minecraft-svc]
+      names: [landing-page-svc, headlamp, bulwark-svc, vaultwarden-svc, paperless-svc, stalwart-smtp, stalwart-internal, ingress-svc, blocky-svc, nextcloud-svc, eurooffice-svc, minecraft-svc, vikunja-svc]
   auth:
     cronjobs:
       apiGroup: batch
