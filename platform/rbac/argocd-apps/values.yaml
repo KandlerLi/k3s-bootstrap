@@ -130,7 +130,7 @@ objects:
       create: true
       delete: true
       kind: ExternalSecret
-      names: [claude-code-nextcloud, claude-code-oauth-token]
+      names: [claude-code-nextcloud, claude-code-oauth-token, claude-code-vikunja]
     networkpolicies:
       apiGroup: networking.k8s.io
       create: true
