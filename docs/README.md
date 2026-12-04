@@ -250,25 +250,17 @@ by the platform Argo CD.
   `--resources` list includes; Secrets excluded.
 - **Alloy** (`alloy.yaml`): `get`/`list`/`watch` on Pods and `get`
   on `pods/log`, cluster-wide, so k3s-apps' Alloy can tail every Pod's
-  logs through the API and push them to the homeserver's Loki
-  (home-infra's `monitoring` role). No hostPath, no Secrets, no `exec`.
+  logs through the API and push them to Loki in `monitoring`
+  (ADR 0035). No hostPath, no Secrets, no `exec`.
   Pod logs can contain whatever an app prints; they end up only in
   Loki, readable through Grafana.
-- **`prometheus-kubelet`** (`prometheus-kubelet.yaml`): `get` on
-  `nodes/metrics` only, for the homeserver's Prometheus scraping each
-  kubelet's `/metrics/cadvisor`. Never `nodes/proxy`, which also allows
-  exec into every Pod. Prometheus runs outside the cluster, so the token
-  is a long-lived ServiceAccount token Secret, copied once into Secrets
-  Manager (`home-infra/prometheus`, see its runbook). k3s fills in the
-  token; the manifest carries only the type and the ServiceAccount
-  annotation. To rotate it, delete the Secret
-  (`kubectl -n default delete secret prometheus-kubelet-token`), sync
-  `platform-root`, and copy the new token.
-- **`prometheus`** (`prometheus.yaml`, ADR 0035): the same
-  `kubelet-metrics-read` ClusterRole, bound to k3s-apps' in-cluster
-  Prometheus in `monitoring`. It runs in the cluster, so it uses its
-  projected ServiceAccount token, no long-lived Secret. Once the
-  homeserver's Prometheus is gone, `prometheus-kubelet` and its token go.
+- **`prometheus`** (`prometheus.yaml`, ADR 0035): `get` on
+  `nodes/metrics` only (ClusterRole `kubelet-metrics-read`), for
+  k3s-apps' Prometheus in `monitoring` scraping each kubelet's
+  `/metrics/cadvisor` with its projected ServiceAccount token. Never
+  `nodes/proxy`, which also allows exec into every Pod. The homeserver
+  Prometheus' long-lived `prometheus-kubelet` token went with it
+  (2026-12-04).
 
 ## Argo CD
 
