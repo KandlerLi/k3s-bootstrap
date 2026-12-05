@@ -2,7 +2,7 @@
 
 locals {
   argocd_image       = "quay.io/argoproj/argocd:v3.6.4@sha256:49f36ec5292e8009ef43e6404bdc123d59c0d52f992f9a6c9ec85e011a735121"
-  argocd_redis_image = "ecr-public.aws.com/docker/library/redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483"
+  argocd_redis_image = "ecr-public.aws.com/docker/library/redis:8.12.1-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434"
 
   # Splits name:tag@digest into the chart's {repository, tag}.
   image_parts = "^(?P<repository>[^:]+):(?P<tag>.+)$"
@@ -42,7 +42,7 @@ resource "helm_release" "argocd_platform" {
   namespace  = kubernetes_namespace_v1.argocd_platform.metadata[0].name
   repository = "https://argoproj.github.io/argo-helm"
   chart      = "argo-cd"
-  version    = "10.20.0"
+  version    = "10.20.4"
 
   values = [yamlencode({
     # Cluster-wide on purpose: this instance creates RBAC, PVs and namespaces.
