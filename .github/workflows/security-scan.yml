@@ -35,7 +35,7 @@ jobs:
             ref: ghcr.io/external-secrets/external-secrets:v2.15.0@sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31
           - name: reloader
             ref: ghcr.io/stakater/reloader:v1.4.25@sha256:db8b1818f5da373ab85c05b30220fcae80a9ac0532052e6d68a6a5999111f18f
-    uses: KandlerLi/gha-common/.github/workflows/trivy-image.yml@v1.2.0
+    uses: KandlerLi/gha-common/.github/workflows/trivy-image.yml@v2.1.1
     with:
       image_name: ${{ matrix.name }}
       image_ref: ${{ matrix.ref }}
@@ -46,6 +46,6 @@ jobs:
       packages: read
 
   gitleaks:
-    uses: KandlerLi/gha-common/.github/workflows/gitleaks.yml@v1.2.0
+    uses: KandlerLi/gha-common/.github/workflows/gitleaks.yml@v2.1.1
     permissions:
       contents: read
