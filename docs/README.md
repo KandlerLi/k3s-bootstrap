@@ -145,10 +145,6 @@ as provisioned. A new app's PVC gets a static PV above instead.
 - `persistentVolumeReclaimPolicy: Retain` everywhere: these PVs point at real,
   existing data, and deleting a PVC must never touch the files.
 - Capacities are nominal: NFS has no Kubernetes-visible quota.
-- `sankey-export-state-pv` is the one host-path PV outside `/var/lib/k3s-apps-data`: the CronJob's state
-  directory on `k3s-node-1`, pinned there by node affinity. Through a
-  PV the Pod mounts a PVC, which PSA `baseline` allows, and the
-  directory stays where it was.
 - The `*-pv` volumes under `/var/lib/k3s-apps-data` are node-local
   on `k3s-node-1`, `Retain`, so deleting a claim never deletes data. Six
   were dynamic local-path claims (`reclaimPolicy: Delete`) until the move

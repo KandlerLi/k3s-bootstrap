@@ -348,34 +348,6 @@ spec:
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: sankey-export-state-pv
-  annotations:
-    argocd.argoproj.io/sync-options: Prune=false,Delete=false
-spec:
-  capacity:
-    storage: 1Gi
-  accessModes:
-  - ReadWriteOnce
-  persistentVolumeReclaimPolicy: Retain
-  storageClassName: local-path
-  hostPath:
-    path: /var/lib/k3s-sankey-export
-    type: Directory
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-      - matchExpressions:
-        - key: kubernetes.io/hostname
-          operator: In
-          values:
-          - k3s-node-1
-  claimRef:
-    namespace: apps
-    name: sankey-export-state
----
-apiVersion: v1
-kind: PersistentVolume
-metadata:
   name: stalwart-backup-pv
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
