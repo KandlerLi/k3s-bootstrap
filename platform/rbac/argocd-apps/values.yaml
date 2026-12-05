@@ -24,7 +24,6 @@ applications:
   nextcloud: apps
   paperless: apps
   prometheus: monitoring
-  sankey-export: apps
   stalwart: apps
   tickbook: apps
   vaultwarden: apps
@@ -42,7 +41,7 @@ objects:
       create: true
       delete: true
       kind: CronJob
-      names: [sankey-export, vaultwarden-backup, paperless-export, stalwart-backup, nextcloud-backup, vikunja-backup, tickbook-backup]
+      names: [vaultwarden-backup, paperless-export, stalwart-backup, nextcloud-backup, vikunja-backup, tickbook-backup]
     deployments:
       apiGroup: apps
       create: true
@@ -54,7 +53,7 @@ objects:
       create: true
       delete: true
       kind: ExternalSecret
-      names: [bulwark-session, bulwark-oidc, sankey-export-app-password, sankey-export-ghcr-pull-secret, vaultwarden-sso, paperless-postgres, paperless-env, ingress-acme-dns01-credentials, stalwart-ses-smtp,
+      names: [bulwark-session, bulwark-oidc, vaultwarden-sso, paperless-postgres, paperless-env, ingress-acme-dns01-credentials, stalwart-ses-smtp,
         blocky-config, blocky-postgres-credentials, blocky-postgres-exporter-dsn, nextcloud-env, nextcloud-postgres, eurooffice-env, vikunja-config]
     networkpolicies:
       apiGroup: networking.k8s.io
@@ -67,7 +66,7 @@ objects:
       create: true
       delete: false
       kind: PersistentVolumeClaim
-      names: [blocky-postgres, bulwark, ingress-acme, paperless-data, paperless-postgres, paperless-media, paperless-export, sankey-export-state, stalwart, stalwart-backup, vaultwarden-data, vaultwarden-backup,
+      names: [blocky-postgres, bulwark, ingress-acme, paperless-data, paperless-postgres, paperless-media, paperless-export, stalwart, stalwart-backup, vaultwarden-data, vaultwarden-backup,
         nextcloud-html, nextcloud-postgres, nextcloud-backup, nextcloud-files, minecraft-world, minecraft-backup, vikunja-data, vikunja-backup, tickbook-data, tickbook-backup]
     services:
       apiGroup: ''
