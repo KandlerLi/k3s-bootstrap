@@ -24,6 +24,7 @@ applications:
   nextcloud: apps
   paperless: apps
   prometheus: monitoring
+  speedtest-exporter: monitoring
   stalwart: apps
   tickbook: apps
   vaultwarden: apps
@@ -155,7 +156,7 @@ objects:
       create: true
       delete: true
       kind: Deployment
-      names: [alertmanager, alloy, grafana, kube-state-metrics, prometheus, loki, blackbox-exporter]
+      names: [alertmanager, alloy, grafana, kube-state-metrics, prometheus, loki, blackbox-exporter, speedtest-exporter]
     externalsecrets:
       apiGroup: external-secrets.io
       create: true
@@ -167,7 +168,7 @@ objects:
       create: true
       delete: true
       kind: Service
-      names: [alertmanager-svc, grafana-svc, kube-state-metrics-svc, prometheus-svc, loki-svc, blackbox-exporter-svc]
+      names: [alertmanager-svc, grafana-svc, kube-state-metrics-svc, prometheus-svc, loki-svc, blackbox-exporter-svc, speedtest-exporter-svc]
     persistentvolumeclaims:
       apiGroup: ''
       create: true
