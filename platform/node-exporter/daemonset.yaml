@@ -40,6 +40,8 @@ spec:
             - --path.sysfs=/host/sys
             - --path.rootfs=/host/root
             - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|host/root/(dev|proc|sys)($|/)).*
+            # home-infra's reboot_required role writes reboot_required.prom there.
+            - --collector.textfile.directory=/host/root/var/lib/node-exporter-textfile
           ports:
             - name: metrics
               containerPort: 9100
