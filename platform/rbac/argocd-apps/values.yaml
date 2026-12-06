@@ -113,13 +113,13 @@ objects:
       create: true
       delete: true
       kind: ConfigMap
-      names: [claude-code-remote, claude-code-weekly-review]
+      names: [claude-code-immo, claude-code-remote, claude-code-weekly-review]
     cronjobs:
       apiGroup: batch
       create: true
       delete: true
       kind: CronJob
-      names: [claude-code-weekly-review]
+      names: [claude-code-immo, claude-code-weekly-review]
     deployments:
       apiGroup: apps
       create: true
@@ -131,13 +131,13 @@ objects:
       create: true
       delete: true
       kind: ExternalSecret
-      names: [claude-code-nextcloud, claude-code-oauth-token, claude-code-vikunja]
+      names: [claude-code-immo, claude-code-nextcloud, claude-code-oauth-token, claude-code-vikunja]
     networkpolicies:
       apiGroup: networking.k8s.io
       create: true
       delete: true
       kind: NetworkPolicy
-      names: [claude-code]
+      names: [claude-code, claude-code-immo]
     persistentvolumeclaims:
       apiGroup: ''
       create: true
