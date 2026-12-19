@@ -13,7 +13,7 @@ on:
 
 jobs:
   trivy-config:
-    uses: KandlerLi/gha-common/.github/workflows/trivy-config.yml@v2.1.1
+    uses: KandlerLi/gha-common/.github/workflows/trivy-config.yml@v2.1.2
     with:
       runs_on: '["ubuntu-latest"]'
       trivyignores: .trivyignore.yaml
@@ -28,14 +28,14 @@ jobs:
         # Keep in sync with platform/apps/ (arc, external-secrets, reloader).
         include:
           - name: github-runner
-            ref: ghcr.io/actions/actions-runner:2.338.2@sha256:6d0b2d80d80f143f77dcb676e50920100bbb547e39e883454d57f45ab8c31300
+            ref: ghcr.io/actions/actions-runner:2.339.1@sha256:c42d2486c3e48af611257202bf1616cceaa916d5b56d5a1c84a5a138d206e84f
           - name: arc-controller
             ref: ghcr.io/actions/gha-runner-scale-set-controller:0.15.1@sha256:4b51a20db717b194e2f3fa96cfe2ddcb21602811f79053c75fd1a383517b9f90
           - name: external-secrets
             ref: ghcr.io/external-secrets/external-secrets:v3.0.0@sha256:2400b8eb28f4e58ddfba772facbe46bb8cffd0dae3c8d66a75bfe8744d1c2069
           - name: reloader
             ref: ghcr.io/stakater/reloader:v1.4.25@sha256:db8b1818f5da373ab85c05b30220fcae80a9ac0532052e6d68a6a5999111f18f
-    uses: KandlerLi/gha-common/.github/workflows/trivy-image.yml@v2.1.1
+    uses: KandlerLi/gha-common/.github/workflows/trivy-image.yml@v2.1.2
     with:
       image_name: ${{ matrix.name }}
       image_ref: ${{ matrix.ref }}
@@ -46,6 +46,6 @@ jobs:
       packages: read
 
   gitleaks:
-    uses: KandlerLi/gha-common/.github/workflows/gitleaks.yml@v2.1.1
+    uses: KandlerLi/gha-common/.github/workflows/gitleaks.yml@v2.1.2
     permissions:
       contents: read
