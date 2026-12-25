@@ -42,7 +42,7 @@ resource "helm_release" "argocd_platform" {
   namespace  = kubernetes_namespace_v1.argocd_platform.metadata[0].name
   repository = "https://argoproj.github.io/argo-helm"
   chart      = "argo-cd"
-  version    = "10.20.12"
+  version    = "10.20.13"
 
   values = [yamlencode({
     # Cluster-wide on purpose: this instance creates RBAC, PVs and namespaces.
