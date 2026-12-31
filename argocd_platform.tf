@@ -11,7 +11,7 @@ locals {
   argocd_platform_repo = "https://github.com/KandlerLi/k3s-bootstrap.git"
   argocd_platform_url  = "https://argo-platform.jkandler.de"
 
-  # Alertmanager's webhook schema, so home-infra's ntfy relay takes it as is. Only fields that never hold quotes, or the JSON breaks.
+  # Alertmanager's webhook schema, rendered by the ntfy headers below. Only fields that never hold quotes, or the JSON breaks.
   argocd_platform_notices = {
     out-of-sync  = { alertname = "PlatformArgoOutOfSync", severity = "warning", summary = "{{.app.metadata.name}} is OutOfSync at {{.app.status.sync.revision}}; sync it by hand on argo-platform.jkandler.de" }
     sync-running = { alertname = "PlatformArgoSyncStarted", severity = "warning", summary = "{{.app.metadata.name}}: sync started by {{.app.status.operationState.operation.initiatedBy.username}}" }
@@ -105,16 +105,27 @@ resource "helm_release" "argocd_platform" {
     notifications = {
       enabled   = true
       argocdUrl = local.argocd_platform_url
+      # Ours, not the chart's: the topic must never sit in Helm values, which plans print.
+      secret = {
+        create = false
+        name   = kubernetes_secret_v1.argocd_platform_notifications.metadata[0].name
+      }
       notifiers = {
-        "service.webhook.ntfy-relay" = yamlencode({
-          url     = "http://192.168.101.1:9096/webhook"
-          headers = [{ name = "Content-Type", value = "application/json" }]
+        "service.webhook.ntfy" = yamlencode({
+          # $ntfy-topic is a key of argocd-platform-notifications below.
+          url = "https://ntfy.sh/$ntfy-topic"
+          headers = [
+            { name = "X-Template", value = "yes" },
+            { name = "X-Title", value = "{{ (first .alerts).labels.alertname }}" },
+            { name = "X-Message", value = "{{ (first .alerts).annotations.summary }}" },
+            { name = "X-Priority", value = "{{ with (first .alerts).labels.severity }}{{ if eq . \"critical\" }}5{{ else if eq . \"warning\" }}4{{ else }}3{{ end }}{{ end }}" },
+          ]
         })
       }
       templates = {
         for k, n in local.argocd_platform_notices : "template.platform-${k}" => yamlencode({
           webhook = {
-            ntfy-relay = {
+            ntfy = {
               method = "POST"
               body = jsonencode({
                 status = "firing"
@@ -151,7 +162,7 @@ resource "helm_release" "argocd_platform" {
         }])
       }
       subscriptions = [{
-        recipients = ["ntfy-relay"]
+        recipients = ["ntfy"]
         triggers   = ["on-out-of-sync", "on-sync-running", "on-sync-succeeded", "on-sync-failed"]
       }]
       resources = {
@@ -210,6 +221,22 @@ resource "kubernetes_secret_v1" "argocd_platform_oidc_authelia" {
 
   data = {
     clientSecret = local.home_infra_argocd["authelia_oidc_argocd_platform_client_secret"]
+  }
+
+  type = "Opaque"
+}
+
+resource "kubernetes_secret_v1" "argocd_platform_notifications" {
+  metadata {
+    name      = "argocd-platform-notifications"
+    namespace = kubernetes_namespace_v1.argocd_platform.metadata[0].name
+    labels = {
+      "app.kubernetes.io/part-of" = "argocd"
+    }
+  }
+
+  data = {
+    "ntfy-topic" = local.home_infra_monitoring["monitoring_ntfy_topic"]
   }
 
   type = "Opaque"

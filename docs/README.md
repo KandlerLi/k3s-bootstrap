@@ -342,10 +342,14 @@ here, applied locally (stage 0).
   `argo-platform` admits only `192.168.178.0/24`, ahead of Authelia
   forward-auth with two-factor.
 - **Notifications:** OutOfSync (once per revision) and every sync
-  started, succeeded or failed go to home-infra's ntfy relay
-  (`192.168.101.1:9096`) as Alertmanager-shaped webhooks, so they arrive
-  as push like the alerts. The templates only use fields that never hold
-  quotes, or the JSON would break.
+  started, succeeded or failed go to ntfy.sh as Alertmanager-shaped
+  webhooks; ntfy renders them from the templates in the service's
+  `X-Title`/`X-Message`/`X-Priority` headers, so they arrive as push like
+  the alerts. The message templates only use fields that never hold quotes,
+  or the JSON would break. The topic comes from `home-infra/monitoring`
+  through the Secret `argocd-platform-notifications` (`$ntfy-topic`), never
+  through Helm values. A header template must not contain another `$`:
+  Argo CD reads it as a Secret reference.
 - **Root:** the root Application `platform-root` points at `platform/`.
   Besides the migrated objects it holds `platform-canary`, a ConfigMap in
   `argocd-platform`. With an empty root, the UI's sync button sent no
