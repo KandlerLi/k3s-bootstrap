@@ -1,7 +1,6 @@
 # k3s Bootstrap
 
-The k3s cluster's own bootstrap root: the self-hosted GitHub Actions
-runners (ARC, now `platform/apps/arc/`), the three cluster-scoped
+The k3s cluster's own bootstrap root: the cluster-scoped
 `kubernetes_persistent_volume_v1` resources a namespace-scoped Role can
 never be granted `create` on by name (Kubernetes RBAC's `resourceNames`
 only constrains `get`/`update`/`delete` on *existing* objects), and the
@@ -32,9 +31,7 @@ live here.
   identical setup, just far less often)
 - AWS credentials for the shared `jkandler-terraform-state` S3 backend,
   same identity also used to read `secrets.tf`'s own
-  `home-infra/github-runner` AWS Secrets Manager secret (the
-  SOPS-to-Secrets-Manager cutover) -- no separate
-  `TF_VAR_github_runner_github_token` needed any more
+  AWS Secrets Manager secrets
 
 ## Deploy
 
@@ -55,65 +52,6 @@ alone, closing one it started itself.
 After merging a PR, `scripts/update.sh plan`/`apply` switches to a fresh
 `main`, refusing a dirty tree, and runs `roll-out.sh` with the same arguments.
 `terraform init` there picks up changed provider and module versions.
-
-## Runner design
-
-The platform Argo CD runs GitHub's actions-runner-controller (ARC) since
-stage 4 of ADR 0037 (2026-11-28): the Application `arc-controller` and one
-`arc-runners-<repo>` per repository, from `platform/apps/arc/` (a base for
-the scale set, an overlay per repository), plus the NetworkPolicies in
-`platform/ci/`, all synced by hand. The charts come from GitHub's OCI
-registry (`arc-charts` in the platform Argo CD's repositories). The GitHub
-App Secret `arc-github-app` stays in this root (`arc_github_app.tf`), out of
-every in-cluster role (tracker #39 for the scale-set design). There are no idle runner
-Pods: each scale set has one small listener Pod, and ARC creates a fresh
-runner Pod for each job and deletes it afterwards (`minRunners: 0`).
-The slots before that, and every bug found building both: `home-infra-docs`'
-`history.md` ("k3s learning cluster") and `decisions.md`.
-
-- **Who gets a runner.** Only repositories whose CI needs the home
-  network: today `stalwart-config` (Stalwart's in-cluster API). Everything
-  else runs on GitHub-hosted runners since `gha-common` v2.0.0
-  (2026-11-26), including every Docker build and `container:` job.
-- **No Docker, no root.** The runner Pod is one container,
-  `ghcr.io/actions/actions-runner` as uid 1001, and passes PSA
-  `restricted`: no privileged `dind`, no hostPath, all capabilities
-  dropped. Until 2026-11-26 every runner Pod had a privileged `dind`
-  sidecar, a hostPath Terraform plugin cache and a GHCR pull-through
-  cache (`registry-cache`); all three went with the Docker jobs.
-- **Image.** The official image has no `node` on `PATH` and no AWS CLI,
-  so jobs here use `setup-terraform` with `terraform_wrapper: false` and
-  `aws-actions/configure-aws-credentials` (which brings its own node).
-  `jq`, `git`, `curl` and `unzip` are in the image. ARC starts
-  `/home/runner/run.sh` with its JIT config; the runner never
-  self-updates (bump the image instead).
-- **Concurrency.** `maxRunners` (3, in the base) is only an upper bound.
-  Every runner Pod requests 500m CPU and 384Mi (an overlay can patch the
-  memory for one repository);
-  further Pods stay `Pending` and their jobs wait in GitHub's queue
-  rather than overloading the VM (tracker #12).
-- **Labels.** Every scale set registers `self-hosted, home, debian`.
-  `self-hosted` is not implicit on scale sets, a probe job without it
-  never started.
-- **Controller.** In `arc-system` (`enforce: restricted`), with its
-  listeners. `watchSingleNamespace: ci` gives it Roles in `ci` only, no
-  ClusterRole. It authenticates as the `kandlerli-home-infra-runner`
-  GitHub App (`arc-github-app`: App ID, installation ID, private key).
-- **Placement.** Runners are pinned to `k3s-node-2` and tolerate its
-  `ci=github-runner:NoSchedule` taint, so CI never competes with anything
-  on `k3s-node-1`. The controller and its listeners run on `k3s-node-1`
-  (control-plane node selector) since 2026-11-27: they hold the GitHub
-  App key and the controller's right to create Pods in `ci`, so nothing
-  on the node that runs CI code can create Pods.
-- **No Kubernetes API access.** Every runner Pod has
-  `automountServiceAccountToken: false`.
-- **Network policy.** Runner Pods execute whatever a workflow says, on the
-  same flat Pod network as every app. Their policies allow no ingress;
-  egress only to DNS and the public internet (private and link-local
-  ranges excluded). Enforced by k3s's embedded network-policy controller,
-  for every Pod in `ci` (empty Pod selector), not only labelled runners. `stalwart-config`'s
-  runners (`github-runner-stalwart-api: "true"`) also reach Stalwart's
-  management API on 8080, nothing else in the cluster.
 
 ## Storage
 
@@ -176,24 +114,18 @@ strings. Only
 order is: apply, which stops at the first namespace that doesn't exist yet;
 sync `platform-root`; apply again.
 
-The runners live in `ci`, the ARC controller and its listeners in
-`arc-system` (`enforce: restricted`); Grafana, Alertmanager, kube-state-metrics
+Grafana, Alertmanager, kube-state-metrics
 and Alloy in `monitoring`; Authelia in `auth`; Claude Code's jobs and
 Remote Control in `claude-code` (ADR 0038, its own namespace so ESO's role
 reads only its secret group); node-exporter in `node-exporter`;
 every other k3s-apps workload in `apps` (tracker #32). `default` holds
-no workloads. `ci` exists for two boundaries:
+no workloads.
 
-- **RBAC:** nothing that runs in the app namespaces (Argo CD, ESO,
-  Reloader) has a Role in `ci`, so none of it reaches the runner scale
-  sets or the GitHub App key in `arc-github-app`, which registers
-  runners for every repository.
-- **Pod Security Admission:** `ci` enforces `restricted` (since
-  2026-11-26, when the runners lost `dind`), like `auth`, `claude-code`, `monitoring`
-  (tracker #45) and `apps` (tracker #50). `node-exporter` is the only
-  namespace where a privileged Pod can run.
-  `default` enforces `baseline` (`platform/namespaces/`); `kube-system` stays
-  unlabelled, k3s' own components need it.
+Pod Security Admission: `auth`, `claude-code`, `monitoring` (tracker #45) and
+`apps` (tracker #50) enforce `restricted`. `node-exporter` is the only
+namespace where a privileged Pod can run.
+`default` enforces `baseline` (`platform/namespaces/`); `kube-system` stays
+unlabelled, k3s' own components need it.
 
 `monitoring` holds Grafana, Alertmanager, kube-state-metrics and Alloy:
 `enforce: restricted`. Prometheus reaches Alertmanager and kube-state-metrics
@@ -376,7 +308,7 @@ Kubernetes Secrets come from AWS Secrets Manager instead of a Terraform apply.
 
 - **One instance per namespace** (`apps`, `auth`, `claude-code`, `monitoring`), each with
   Roles in its own namespace only and no ClusterRole, so neither can touch
-  Secrets in `kube-system`, `argocd`, `ci` or `arc-system`. They are the
+  Secrets in `kube-system` or `argocd`. They are the
   Applications `external-secrets-apps|-auth|-claude-code|-monitoring` from
   `platform/apps/external-secrets/` (one base with chart version and values,
   an overlay per namespace), synced by hand. The CRDs (namespaced kinds
@@ -414,13 +346,3 @@ key: k3s-bootstrap/terraform.tfstate
 region: eu-central-1
 locking: native S3 lock file
 ```
-
-## Runner repositories
-
-`home-infra`'s `scripts/sync_github_runner_repositories.py` reads
-[`repo-infra`](https://github.com/KandlerLi/repo-infra)'s `config.yml` (every repository with `runner: true`) and
-writes `platform/apps/arc/scale-sets/kustomization.yaml` (never hand-edit
-it). It creates an overlay for a new repository and deletes the overlay of
-a removed one, but never rewrites an existing overlay, so hand edits stay
-(e.g. `stalwart-config`'s label for the Stalwart API policy). Then a PR
-here, merge, sync `platform-root` and the new `arc-runners-<repo>`.
