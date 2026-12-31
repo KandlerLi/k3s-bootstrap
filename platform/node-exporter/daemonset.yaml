@@ -1,4 +1,4 @@
-# node-exporter: one privileged-namespace Pod per node, the runner and Minecraft nodes included, for the homeserver's
+# node-exporter: one privileged-namespace Pod per node, the Minecraft node included, for the homeserver's
 # Prometheus. See README, "Namespaces".
 apiVersion: apps/v1
 kind: DaemonSet
@@ -16,10 +16,6 @@ spec:
     spec:
       automountServiceAccountToken: false
       tolerations:
-        - key: ci
-          operator: Equal
-          value: github-runner
-          effect: NoSchedule
         - key: workload
           operator: Equal
           value: minecraft
