@@ -24,6 +24,7 @@ applications:
   nextcloud: apps
   paperless: apps
   prometheus: monitoring
+  robot-proxy: apps
   speedtest-exporter: monitoring
   stalwart: apps
   tickbook: apps
@@ -36,7 +37,7 @@ objects:
       create: true
       delete: true
       kind: ConfigMap
-      names: [landing-page-html, ingress-static-config, ingress-dynamic-config, nextcloud-hooks, minecraft-geyser-patches]
+      names: [landing-page-html, ingress-static-config, ingress-dynamic-config, nextcloud-hooks, minecraft-geyser-patches, robot-proxy]
     cronjobs:
       apiGroup: batch
       create: true
@@ -48,7 +49,7 @@ objects:
       create: true
       delete: true
       kind: Deployment
-      names: [landing-page, headlamp, bulwark, vaultwarden, paperless, stalwart, ingress, blocky, nextcloud, eurooffice, minecraft, vikunja, tickbook]
+      names: [landing-page, headlamp, bulwark, vaultwarden, paperless, stalwart, ingress, blocky, nextcloud, eurooffice, minecraft, vikunja, tickbook, robot-proxy]
     externalsecrets:
       apiGroup: external-secrets.io
       create: true
@@ -61,7 +62,7 @@ objects:
       create: true
       delete: true
       kind: NetworkPolicy
-      names: [vaultwarden, nextcloud, eurooffice, minecraft, vikunja, tickbook]
+      names: [vaultwarden, nextcloud, eurooffice, minecraft, vikunja, tickbook, robot-proxy]
     persistentvolumeclaims:
       apiGroup: ''
       create: true
@@ -74,7 +75,7 @@ objects:
       create: true
       delete: true
       kind: Service
-      names: [landing-page-svc, headlamp, bulwark-svc, vaultwarden-svc, paperless-svc, stalwart-smtp, stalwart-internal, ingress-svc, blocky-svc, nextcloud-svc, eurooffice-svc, minecraft-svc, vikunja-svc, tickbook-svc]
+      names: [landing-page-svc, headlamp, bulwark-svc, vaultwarden-svc, paperless-svc, stalwart-smtp, stalwart-internal, ingress-svc, blocky-svc, nextcloud-svc, eurooffice-svc, minecraft-svc, vikunja-svc, tickbook-svc, robot-proxy-svc]
   auth:
     cronjobs:
       apiGroup: batch
