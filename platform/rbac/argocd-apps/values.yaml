@@ -69,7 +69,7 @@ objects:
       delete: false
       kind: PersistentVolumeClaim
       names: [blocky-postgres, bulwark, ingress-acme, paperless-data, paperless-postgres, paperless-media, paperless-export, stalwart, stalwart-backup, vaultwarden-data, vaultwarden-backup,
-        nextcloud-html, nextcloud-postgres, nextcloud-backup, nextcloud-files, minecraft-world, minecraft-backup, vikunja-data, vikunja-backup, tickbook-data, tickbook-backup]
+        nextcloud-html, nextcloud-postgres, nextcloud-backup, nextcloud-files, minecraft-world, minecraft-backup, vikunja-data, vikunja-backup, tickbook-data, tickbook-backup, robot-proxy-data]
     services:
       apiGroup: ''
       create: true
