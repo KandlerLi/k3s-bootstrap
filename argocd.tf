@@ -1,4 +1,4 @@
-# The apps Argo CD's OIDC client secret stays in this local root, like arc-github-app; its install is in platform/apps/.
+# The apps Argo CD's OIDC client secret stays in this local root; its install is in platform/apps/.
 # Argo CD reads Secrets labelled part-of argocd. See README, "Argo CD".
 resource "kubernetes_secret_v1" "argocd_oidc_authelia" {
   metadata {

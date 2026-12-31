@@ -5,7 +5,6 @@ resources:
   - canary.yaml
   - namespaces
   - rbac
-  - ci
   - node-exporter
   - storage
   - apps
