@@ -16,3 +16,6 @@ patches:
       - op: replace
         path: /spec/source/helm/valuesObject/extraObjects/0/metadata/namespace
         value: apps
+      - op: replace
+        path: /spec/source/helm/valuesObject/extraObjects/1/metadata/namespace
+        value: apps
