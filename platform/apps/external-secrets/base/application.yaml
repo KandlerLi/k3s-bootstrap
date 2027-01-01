@@ -73,6 +73,21 @@ spec:
                     jwt:
                       serviceAccountRef:
                         name: external-secrets
+          # Groups moved to Parameter Store read from here (ADR 0044).
+          - apiVersion: external-secrets.io/v1
+            kind: SecretStore
+            metadata:
+              name: aws-parameter-store
+              namespace: apps
+            spec:
+              provider:
+                aws:
+                  service: ParameterStore
+                  region: eu-central-1
+                  auth:
+                    jwt:
+                      serviceAccountRef:
+                        name: external-secrets
   destination:
     server: https://kubernetes.default.svc
     namespace: apps

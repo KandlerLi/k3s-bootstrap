@@ -324,9 +324,11 @@ Kubernetes Secrets come from AWS Secrets Manager instead of a Terraform apply.
   issuer = k3s' public issuer) for that role. The role may read only the
   Secrets Manager groups that namespace's Pods use (`terraform-state`,
   "k3s OIDC federation").
-- **SecretStore** `aws-secrets-manager` in each namespace, from the
-  ESO Application's values (`extraObjects`), never by the apps Argo CD: it
-  binds the namespace to its role. The ExternalSecrets
+- **SecretStores** `aws-secrets-manager` and `aws-parameter-store` in each
+  namespace, from the ESO Application's values (`extraObjects`), never by the
+  apps Argo CD: they bind the namespace to its role. Groups move from the first
+  to the second one at a time
+  ([ADR 0044](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0044-secrets-in-ssm-parameter-store.md)). The ExternalSecrets
   themselves live next to each app in `k3s-apps`' `argocd/`.
 - **Reloader** restarts a Deployment that carries
   `secret.reloader.stakater.com/reload: <secret>` when that Secret changes,
